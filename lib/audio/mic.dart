@@ -1,0 +1,41 @@
+import 'dart:typed_data';
+
+import 'package:record/record.dart';
+
+import '../gemini/client.dart';
+
+/// Microfono: blocchi PCM 16 kHz mono.
+class Mic {
+  AudioRecorder? _recorder;
+
+  Future<void> ensurePermission() async {
+    if (!await (_recorder ??= AudioRecorder()).hasPermission()) {
+      throw AppException('Permesso del microfono negato.');
+    }
+  }
+
+  /// [conversation] attiva la pulizia del segnale per parlare da vicino; per le
+  /// lezioni resta spenta, altrimenti attenua le voci lontane.
+  Future<Stream<Uint8List>> start({required bool conversation}) async {
+    await ensurePermission();
+    return _recorder!.startStream(
+      RecordConfig(
+        encoder: AudioEncoder.pcm16bits,
+        sampleRate: 16000,
+        numChannels: 1,
+        autoGain: true,
+        echoCancel: conversation,
+        noiseSuppress: conversation,
+        streamBufferSize: 3200,
+        audioInterruption: AudioInterruptionMode.pauseResume,
+        androidConfig: AndroidRecordConfig(
+          audioSource: conversation
+              ? AndroidAudioSource.voiceCommunication
+              : AndroidAudioSource.voiceRecognition,
+        ),
+      ),
+    );
+  }
+
+  Future<void> stop() async => _recorder?.stop();
+}
