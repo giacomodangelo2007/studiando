@@ -9,6 +9,7 @@ import 'gemini/client.dart';
 import 'study/research.dart';
 import 'voice/lecture_recorder.dart';
 import 'voice/voice_session.dart';
+import 'l10n.dart';
 
 late Library library;
 final settings = Settings();
@@ -22,7 +23,9 @@ GeminiClient? _client;
 
 GeminiClient get gemini {
   if (settings.apiKey.isEmpty) {
-    throw AppException('Inserisci la chiave API nelle Impostazioni.');
+    throw AppException(
+      tr('Inserisci la chiave API nelle Impostazioni.', 'Enter your API key in Settings.'),
+    );
   }
   if (_client?.apiKey != settings.apiKey) {
     _client?.close();
@@ -34,7 +37,12 @@ GeminiClient get gemini {
 /// Il microfono serve una funzione alla volta.
 void claimMic() {
   if (voice.active || voice.busy || recorder.active || recorder.busy || dictating) {
-    throw AppException('Il microfono è già in uso: ferma prima l\'altra attività.');
+    throw AppException(
+      tr(
+        'Il microfono è già in uso: ferma prima l\'altra attività.',
+        'The microphone is already in use: stop the other activity first.',
+      ),
+    );
   }
 }
 

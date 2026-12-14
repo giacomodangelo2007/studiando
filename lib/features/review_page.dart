@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../data/library.dart';
 import '../ui/widgets.dart';
+import '../l10n.dart';
 
 /// Carte in scadenza di un materiale, o di tutti; con un materiale senza
 /// scadenze si ripassano tutte le sue carte.
@@ -51,22 +52,28 @@ class _ReviewPageState extends State<ReviewPage> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     return Scaffold(
-      appBar: AppBar(title: const Text('Ripasso')),
+      appBar: AppBar(title: Text(tr('Ripasso', 'Review'))),
       body: PageBody(
         children: [
           if (_queue.isEmpty)
             EmptyState(
               Icons.check_circle_outline,
-              'Fatto',
-              '${plural(_total, 'carta ripassata', 'carte ripassate')}.',
+              tr('Fatto', 'Done'),
+              tr(
+                '${plural(_total, tr('carta ripassata', 'card reviewed'), tr('carte ripassate', 'cards reviewed'))}.',
+                "${plural(_total, 'card reviewed', 'cards reviewed')}.",
+              ),
               action: FilledButton(
                 onPressed: () => Navigator.pop(context),
-                child: const Text('Chiudi'),
+                child: Text(tr('Chiudi', 'Close')),
               ),
             )
           else ...[
             Text(
-              'Rimaste: ${_queue.length} · ${_queue.first.$1.title}',
+              tr(
+                'Rimaste: ${_queue.length} · ${_queue.first.$1.title}',
+                'Left: ${_queue.length} · ${_queue.first.$1.title}',
+              ),
               style: theme.textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -106,19 +113,25 @@ class _ReviewPageState extends State<ReviewPage> {
             if (!_flipped)
               FilledButton(
                 onPressed: () => setState(() => _flipped = true),
-                child: const Text('Mostra risposta'),
+                child: Text(tr('Mostra risposta', 'Show answer')),
               )
             else
               Row(
                 children: [
-                  for (final (grade, label) in const [(0, 'Sbagliata'), (1, 'Difficile')]) ...[
+                  for (final (grade, label) in [
+                    (0, tr('Sbagliata', 'Wrong')),
+                    (1, tr('Difficile', 'Hard')),
+                  ]) ...[
                     Expanded(
                       child: OutlinedButton(onPressed: () => _rate(grade), child: Text(label)),
                     ),
                     const SizedBox(width: 8),
                   ],
                   Expanded(
-                    child: FilledButton(onPressed: () => _rate(2), child: const Text('Giusta')),
+                    child: FilledButton(
+                      onPressed: () => _rate(2),
+                      child: Text(tr('Giusta', 'Right')),
+                    ),
                   ),
                 ],
               ),

@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:record/record.dart';
 
 import '../gemini/client.dart';
+import '../l10n.dart';
 
 /// Microfono: blocchi PCM 16 kHz mono.
 class Mic {
@@ -10,7 +11,7 @@ class Mic {
 
   Future<void> ensurePermission() async {
     if (!await (_recorder ??= AudioRecorder()).hasPermission()) {
-      throw AppException('Permesso del microfono negato.');
+      throw AppException(tr('Permesso del microfono negato.', 'Microphone permission denied.'));
     }
   }
 

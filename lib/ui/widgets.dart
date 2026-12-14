@@ -7,6 +7,7 @@ import 'package:url_launcher/url_launcher.dart';
 import '../app_state.dart';
 import '../gemini/live.dart';
 import '../gemini/models.dart';
+import '../l10n.dart';
 
 void showMessage(BuildContext context, Object message) {
   ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$message')));
@@ -54,7 +55,10 @@ Future<bool> confirm(BuildContext context, String title, String action) async =>
       builder: (context) => AlertDialog(
         title: Text(title),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Annulla')),
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(tr('Annulla', 'Cancel')),
+          ),
           FilledButton(onPressed: () => Navigator.pop(context, true), child: Text(action)),
         ],
       ),
@@ -238,7 +242,7 @@ class _MicButtonState extends State<MicButton> {
 
   @override
   Widget build(BuildContext context) => IconButton(
-    tooltip: _on ? 'Ferma la dettatura' : 'Detta',
+    tooltip: _on ? tr('Ferma la dettatura', 'Stop dictation') : tr('Detta', 'Dictate'),
     isSelected: _on,
     icon: const Icon(Icons.mic_none),
     selectedIcon: Icon(Icons.stop_circle, color: Theme.of(context).colorScheme.error),
@@ -306,7 +310,7 @@ class _TextDialogState extends State<_TextDialog> {
       ),
     ),
     actions: [
-      TextButton(onPressed: () => Navigator.pop(context), child: const Text('Annulla')),
+      TextButton(onPressed: () => Navigator.pop(context), child: Text(tr('Annulla', 'Cancel'))),
       FilledButton(
         onPressed: () => Navigator.pop(context, [for (final f in _fields) f.text.trim()]),
         child: const Text('OK'),
@@ -339,7 +343,7 @@ class InputBar extends StatelessWidget {
           ),
         ),
         MicButton(controller),
-        IconButton(tooltip: 'Invia', icon: const Icon(Icons.send), onPressed: onSend),
+        IconButton(tooltip: tr('Invia', 'Send'), icon: const Icon(Icons.send), onPressed: onSend),
       ],
     ),
   );

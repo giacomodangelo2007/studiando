@@ -7,6 +7,7 @@ import '../ui/widgets.dart';
 import 'doc_page.dart';
 import 'import_page.dart';
 import 'settings_page.dart';
+import '../l10n.dart';
 
 class LibraryPage extends StatefulWidget {
   const LibraryPage({super.key});
@@ -32,7 +33,7 @@ class _LibraryPageState extends State<LibraryPage> {
     if (_query.text.trim().isEmpty) return;
     final hits = await runTask(
       context,
-      'Cerco nei tuoi materiali…',
+      tr('Cerco nei tuoi materiali…', 'Searching your materials…'),
       () => searchLibrary(gemini, library, _query.text.trim()),
     );
     if (hits != null && mounted) setState(() => _hits = hits);
@@ -44,7 +45,7 @@ class _LibraryPageState extends State<LibraryPage> {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => addMaterial(context),
         icon: const Icon(Icons.add),
-        label: const Text('Aggiungi'),
+        label: Text(tr('Aggiungi', 'Add')),
       ),
       body: ListenableBuilder(
         listenable: Listenable.merge([library, settings]),
@@ -65,8 +66,15 @@ class _LibraryPageState extends State<LibraryPage> {
                 Card(
                   child: ListTile(
                     leading: const Icon(Icons.key_outlined),
-                    title: const Text('Per iniziare serve la chiave Gemini'),
-                    subtitle: const Text('Si fa una volta sola: tocca qui per le istruzioni.'),
+                    title: Text(
+                      tr('Per iniziare serve la chiave Gemini', 'You need a Gemini key to start'),
+                    ),
+                    subtitle: Text(
+                      tr(
+                        'Si fa una volta sola: tocca qui per le istruzioni.',
+                        'You only do it once: tap here for instructions.',
+                      ),
+                    ),
                     trailing: const Icon(Icons.chevron_right),
                     onTap: () => Navigator.push(
                       context,
@@ -81,10 +89,10 @@ class _LibraryPageState extends State<LibraryPage> {
                   onChanged: (_) => setState(() => _hits = null),
                   onSubmitted: (_) => _searchContent(),
                   decoration: InputDecoration(
-                    hintText: 'Cerca nei materiali',
+                    hintText: tr('Cerca nei materiali', 'Search materials'),
                     prefixIcon: const Icon(Icons.search),
                     suffixIcon: IconButton(
-                      tooltip: 'Cerca nel contenuto',
+                      tooltip: tr('Cerca nel contenuto', 'Search inside content'),
                       icon: const Icon(Icons.manage_search),
                       onPressed: _searchContent,
                     ),
@@ -92,12 +100,18 @@ class _LibraryPageState extends State<LibraryPage> {
                 ),
               if (library.damaged > 0)
                 Text(
-                  '${library.damaged} file non leggibili nella cartella dei dati.',
+                  tr(
+                    '${library.damaged} file non leggibili nella cartella dei dati.',
+                    '${library.damaged} unreadable files in the data folder.',
+                  ),
                   style: theme.textTheme.bodySmall,
                 ),
               if (_hits case final hits?) ...[
                 const SizedBox(height: 16),
-                Text('Passi più pertinenti', style: theme.textTheme.titleMedium),
+                Text(
+                  tr('Passi più pertinenti', 'Most relevant passages'),
+                  style: theme.textTheme.titleMedium,
+                ),
                 for (final hit in hits)
                   Card(
                     child: ListTile(
@@ -108,16 +122,19 @@ class _LibraryPageState extends State<LibraryPage> {
                   ),
               ] else ...[
                 if (library.docs.isEmpty)
-                  const EmptyState(
+                  EmptyState(
                     Icons.menu_book_outlined,
-                    'Il tuo quaderno è vuoto',
-                    'Aggiungi appunti, foto, PDF o registra una lezione.',
+                    tr('Il tuo quaderno è vuoto', 'Your notebook is empty'),
+                    tr(
+                      'Aggiungi appunti, foto, PDF o registra una lezione.',
+                      'Add notes, photos, PDFs or record a lecture.',
+                    ),
                   ),
                 for (final subject in subjects) ...[
                   Padding(
                     padding: const EdgeInsets.fromLTRB(4, 20, 4, 4),
                     child: Text(
-                      subject.isEmpty ? 'Senza materia' : subject,
+                      subject.isEmpty ? tr('Senza materia', 'No subject') : subject,
                       style: theme.textTheme.titleLarge,
                     ),
                   ),
@@ -143,11 +160,15 @@ class _LibraryPageState extends State<LibraryPage> {
     final due = doc.dueCards(DateTime.now().toUtc()).length;
     return [
       if (doc.cards.isNotEmpty) '${doc.cards.length} flashcard',
-      if (due > 0) '$due da ripassare',
-      if (doc.results.isNotEmpty) 'ultimo voto ${doc.results.first.score.toStringAsFixed(1)}',
-      if (doc.maps.isNotEmpty) 'mappe: ${doc.maps.length}',
+      if (due > 0) tr('$due da ripassare', '$due to review'),
+      if (doc.results.isNotEmpty)
+        tr(
+          'ultimo voto ${doc.results.first.score.toStringAsFixed(1)}',
+          'last grade ${doc.results.first.score.toStringAsFixed(1)}',
+        ),
+      if (doc.maps.isNotEmpty) tr('mappe: ${doc.maps.length}', 'maps: ${doc.maps.length}'),
       if (doc.cards.isEmpty && doc.results.isEmpty && doc.text.isNotEmpty)
-        '${doc.text.length} caratteri',
+        tr('${doc.text.length} caratteri', '${doc.text.length} characters'),
     ].join(' · ');
   }
 }

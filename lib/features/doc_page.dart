@@ -17,6 +17,7 @@ import 'quiz_page.dart';
 import 'review_page.dart';
 import 'share.dart';
 import 'voice_page.dart';
+import '../l10n.dart';
 
 class DocPage extends StatelessWidget {
   const DocPage(this.id, {super.key});
@@ -35,18 +36,18 @@ class DocPage extends StatelessWidget {
           appBar: AppBar(
             title: Text(doc.title, overflow: TextOverflow.ellipsis),
             actions: [_Menu(doc)],
-            bottom: const FadedTabBar(
+            bottom: FadedTabBar(
               TabBar(
                 isScrollable: true,
                 tabAlignment: TabAlignment.start,
                 tabs: [
-                  Tab(text: 'Materiale'),
+                  Tab(text: tr('Materiale', 'Material')),
                   Tab(text: 'Chat'),
-                  Tab(text: 'Mappe'),
-                  Tab(text: 'Riassunto'),
+                  Tab(text: tr('Mappe', 'Maps')),
+                  Tab(text: tr('Riassunto', 'Summary')),
                   Tab(text: 'Flashcard'),
                   Tab(text: 'Quiz'),
-                  Tab(text: 'Progressi'),
+                  Tab(text: tr('Progressi', 'Progress')),
                 ],
               ),
             ),
@@ -76,7 +77,9 @@ Future<void> _generate(
   Future<void> Function() build,
 ) async {
   await runTask(context, label, () async {
-    if (doc.text.trim().isEmpty) throw AppException('Il materiale è ancora vuoto.');
+    if (doc.text.trim().isEmpty) {
+      throw AppException(tr('Il materiale è ancora vuoto.', 'The material is still empty.'));
+    }
     await build();
     await library.save(doc);
   });
@@ -103,18 +106,26 @@ class _Menu extends StatelessWidget {
         case 'share':
           await shareDoc(context, doc);
         case 'delete':
-          if (await confirm(context, 'Eliminare "${doc.title}"?', 'Elimina') && context.mounted) {
+          if (await confirm(
+                context,
+                tr('Eliminare "${doc.title}"?', 'Delete "${doc.title}"?'),
+                tr('Elimina', 'Delete'),
+              ) &&
+              context.mounted) {
             Navigator.pop(context);
             await library.delete(doc.id);
           }
       }
     },
-    itemBuilder: (_) => const [
-      PopupMenuItem(value: 'oral', child: Text('Interrogami a voce')),
-      PopupMenuItem(value: 'review', child: Text('Ripasso a voce')),
-      PopupMenuItem(value: 'edit', child: Text('Modifica')),
-      PopupMenuItem(value: 'share', child: Text('Condividi con un compagno')),
-      PopupMenuItem(value: 'delete', child: Text('Elimina')),
+    itemBuilder: (_) => [
+      PopupMenuItem(value: 'oral', child: Text(tr('Interrogami a voce', 'Oral exam'))),
+      PopupMenuItem(value: 'review', child: Text(tr('Ripasso a voce', 'Voice review'))),
+      PopupMenuItem(value: 'edit', child: Text(tr('Modifica', 'Edit'))),
+      PopupMenuItem(
+        value: 'share',
+        child: Text(tr('Condividi con un compagno', 'Share with a classmate')),
+      ),
+      PopupMenuItem(value: 'delete', child: Text(tr('Elimina', 'Delete'))),
     ],
   );
 }
@@ -131,27 +142,37 @@ class _Material extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const Icon(Icons.restore),
-            title: const Text('Parte dell\'audio non è ancora trascritta'),
+            title: Text(
+              tr(
+                'Parte dell\'audio non è ancora trascritta',
+                'Part of the audio is not transcribed yet',
+              ),
+            ),
             trailing: TextButton(
-              onPressed: () => runTask(context, 'Trascrivo…', () => recorder.recover(doc)),
-              child: const Text('Recupera'),
+              onPressed: () =>
+                  runTask(context, tr('Trascrivo…', 'Transcribing…'), () => recorder.recover(doc)),
+              child: Text(tr('Recupera', 'Recover')),
             ),
           ),
         ),
       FilledButton.icon(
         onPressed: () => openVoice(context, VoiceMode.interrogation, doc),
         icon: const Icon(Icons.record_voice_over_outlined),
-        label: const Text('Interrogami'),
+        label: Text(tr('Interrogami', 'Test me')),
       ),
       const SizedBox(height: 8),
       OutlinedButton.icon(
         onPressed: () => addMaterial(context, to: doc),
         icon: const Icon(Icons.add),
-        label: const Text('Aggiungi materiale'),
+        label: Text(tr('Aggiungi materiale', 'Add material')),
       ),
       const SizedBox(height: 16),
       doc.text.isEmpty
-          ? const EmptyState(Icons.notes, 'Nessun testo', 'Il materiale è vuoto.')
+          ? EmptyState(
+              Icons.notes,
+              tr('Nessun testo', 'No text'),
+              tr('Il materiale è vuoto.', 'The material is empty.'),
+            )
           : Markdown(doc.text),
     ],
   );
@@ -165,22 +186,25 @@ class _Summary extends StatelessWidget {
   Future<void> _make(BuildContext context, {bool deep = false}) => _generate(
     context,
     doc,
-    deep ? 'Scrivo un riassunto approfondito…' : 'Riassumo…',
+    deep
+        ? tr('Scrivo un riassunto approfondito…', 'Writing an in-depth summary…')
+        : tr('Riassumo…', 'Summarizing…'),
     () async => doc.summary = await summarize(gemini, doc.text, deep: deep),
   );
 
   /// La lettura viene generata una volta e poi riusata (poche richieste al giorno).
-  Future<void> _listen(BuildContext context) => runTask(context, 'Preparo l\'audio…', () async {
-    final spoken = doc.summary.length > 8000 ? doc.summary.substring(0, 8000) : doc.summary;
-    final file = library.folder('tts/${doc.id}').uri.resolve('${spoken.hashCode}.wav');
-    final cached = File.fromUri(file);
-    if (!await cached.exists()) {
-      final audio = await gemini.speak(spoken.replaceAll(RegExp(r'[#*_`>]'), ''));
-      await cached.parent.create(recursive: true);
-      await cached.writeAsBytes(audio);
-    }
-    await player.playWav(await cached.readAsBytes());
-  });
+  Future<void> _listen(BuildContext context) =>
+      runTask(context, tr('Preparo l\'audio…', 'Preparing the audio…'), () async {
+        final spoken = doc.summary.length > 8000 ? doc.summary.substring(0, 8000) : doc.summary;
+        final file = library.folder('tts/${doc.id}').uri.resolve('${spoken.hashCode}.wav');
+        final cached = File.fromUri(file);
+        if (!await cached.exists()) {
+          final audio = await gemini.speak(spoken.replaceAll(RegExp(r'[#*_`>]'), ''));
+          await cached.parent.create(recursive: true);
+          await cached.writeAsBytes(audio);
+        }
+        await player.playWav(await cached.readAsBytes());
+      });
 
   @override
   Widget build(BuildContext context) => PageBody(
@@ -191,20 +215,22 @@ class _Summary extends StatelessWidget {
         children: [
           FilledButton(
             onPressed: () => _make(context),
-            child: Text(doc.summary.isEmpty ? 'Riassumi' : 'Rigenera'),
+            child: Text(
+              doc.summary.isEmpty ? tr('Riassumi', 'Summarize') : tr('Rigenera', 'Regenerate'),
+            ),
           ),
           OutlinedButton(
             onPressed: () => _make(context, deep: true),
-            child: const Text('Approfondito'),
+            child: Text(tr('Approfondito', 'In depth')),
           ),
           if (doc.summary.isNotEmpty) ...[
             OutlinedButton.icon(
               onPressed: () => _listen(context),
               icon: const Icon(Icons.volume_up_outlined),
-              label: const Text('Ascolta'),
+              label: Text(tr('Ascolta', 'Listen')),
             ),
             IconButton(
-              tooltip: 'Ferma la lettura',
+              tooltip: tr('Ferma la lettura', 'Stop reading'),
               onPressed: player.stop,
               icon: const Icon(Icons.stop),
             ),
@@ -226,15 +252,18 @@ class _Cards extends StatelessWidget {
   Future<void> _write(BuildContext context, [Flashcard? card]) async {
     final sides = await askText(
       context,
-      card == null ? 'Nuova carta' : 'Modifica la carta',
-      ['Domanda', 'Risposta'],
+      card == null ? tr('Nuova carta', 'New card') : tr('Modifica la carta', 'Edit card'),
+      [tr('Domanda', 'Question'), tr('Risposta', 'Answer')],
       initial: [?card?.front, ?card?.back],
       dictate: true,
     );
     if (sides == null || !context.mounted) return;
     final [front, back] = sides;
     if (front.isEmpty || back.isEmpty) {
-      return showMessage(context, 'Servono domanda e risposta.');
+      return showMessage(
+        context,
+        tr('Servono domanda e risposta.', 'Both question and answer are required.'),
+      );
     }
     if (card == null) {
       doc.cards.add(Flashcard(front, back));
@@ -254,17 +283,22 @@ class _Cards extends StatelessWidget {
         runSpacing: 8,
         children: [
           FilledButton(
-            onPressed: () => _generate(context, doc, 'Creo le flashcard…', () async {
-              final known = {for (final c in doc.cards) c.front};
-              final cards = await makeCards(gemini, doc.text);
-              doc.cards.addAll(cards.where((c) => !known.contains(c.front)));
-            }),
-            child: Text(doc.cards.isEmpty ? 'Crea flashcard' : 'Aggiungine altre'),
+            onPressed: () =>
+                _generate(context, doc, tr('Creo le flashcard…', 'Creating flashcards…'), () async {
+                  final known = {for (final c in doc.cards) c.front};
+                  final cards = await makeCards(gemini, doc.text);
+                  doc.cards.addAll(cards.where((c) => !known.contains(c.front)));
+                }),
+            child: Text(
+              doc.cards.isEmpty
+                  ? tr('Crea flashcard', 'Create flashcards')
+                  : tr('Aggiungine altre', 'Add more'),
+            ),
           ),
           OutlinedButton.icon(
             onPressed: () => _write(context),
             icon: const Icon(Icons.add),
-            label: const Text('Scrivi una carta'),
+            label: Text(tr('Scrivi una carta', 'Write a card')),
           ),
           if (doc.cards.isNotEmpty) ...[
             OutlinedButton(
@@ -272,11 +306,11 @@ class _Cards extends StatelessWidget {
                 context,
                 MaterialPageRoute<void>(builder: (_) => ReviewPage(doc: doc)),
               ),
-              child: const Text('Ripassa'),
+              child: Text(tr('Ripassa', 'Review')),
             ),
             OutlinedButton(
               onPressed: () => openVoice(context, VoiceMode.review, doc),
-              child: const Text('A voce'),
+              child: Text(tr('A voce', 'By voice')),
             ),
           ],
         ],
@@ -289,7 +323,7 @@ class _Cards extends StatelessWidget {
             subtitle: Text(card.back),
             onTap: () => _write(context, card),
             trailing: IconButton(
-              tooltip: 'Elimina la carta',
+              tooltip: tr('Elimina la carta', 'Delete card'),
               icon: const Icon(Icons.close, size: 18),
               onPressed: () {
                 doc.cards.remove(card);
@@ -311,23 +345,34 @@ class _Quiz extends StatelessWidget {
   Widget build(BuildContext context) => PageBody(
     children: [
       if (doc.quiz.isEmpty)
-        const EmptyState(
+        EmptyState(
           Icons.quiz_outlined,
-          'Nessun quiz',
-          'Domande a scelta multipla e aperte, corrette automaticamente.',
+          tr('Nessun quiz', 'No quiz'),
+          tr(
+            'Domande a scelta multipla e aperte, corrette automaticamente.',
+            'Multiple-choice and open questions, graded automatically.',
+          ),
         ),
       FilledButton(
-        onPressed: () => _generate(context, doc, 'Preparo il quiz…', () async {
-          doc.quiz = await makeQuiz(gemini, doc.text);
-        }),
-        child: Text(doc.quiz.isEmpty ? 'Crea quiz' : 'Nuovo quiz'),
+        onPressed: () =>
+            _generate(context, doc, tr('Preparo il quiz…', 'Preparing the quiz…'), () async {
+              doc.quiz = await makeQuiz(gemini, doc.text);
+            }),
+        child: Text(
+          doc.quiz.isEmpty ? tr('Crea quiz', 'Create quiz') : tr('Nuovo quiz', 'New quiz'),
+        ),
       ),
       if (doc.quiz.isNotEmpty) ...[
         const SizedBox(height: 8),
         OutlinedButton(
           onPressed: () =>
               Navigator.push(context, MaterialPageRoute<void>(builder: (_) => QuizPage(doc))),
-          child: Text('Inizia (${plural(doc.quiz.length, 'domanda', 'domande')})'),
+          child: Text(
+            tr(
+              'Inizia (${plural(doc.quiz.length, tr('domanda', 'question'), tr('domande', 'questions'))})',
+              "Start (${plural(doc.quiz.length, 'question', 'questions')})",
+            ),
+          ),
         ),
       ],
     ],

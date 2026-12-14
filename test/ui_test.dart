@@ -7,7 +7,10 @@ import 'package:ripasso/data/library.dart';
 import 'package:ripasso/features/consent_page.dart';
 import 'package:ripasso/features/doc_page.dart';
 import 'package:ripasso/features/map_page.dart';
+import 'package:ripasso/l10n.dart';
+import 'package:ripasso/study/study_ai.dart';
 import 'package:ripasso/ui/widgets.dart';
+import 'package:ripasso/voice/voice_session.dart';
 
 void main() {
   testWidgets('senza conferma dei 18 anni non si prosegue', (tester) async {
@@ -17,6 +20,16 @@ void main() {
     await tester.tap(find.byType(Checkbox));
     await tester.pump();
     expect(button().onPressed, isNotNull);
+  });
+
+  testWidgets('in inglese i testi sono tradotti', (tester) async {
+    useLanguage('en');
+    addTearDown(() => english = false);
+    await tester.pumpWidget(const MaterialApp(home: ConsentPage()));
+    expect(find.text('Before you start'), findsOneWidget);
+    expect(find.text('I am at least 18'), findsOneWidget);
+    expect(VoiceMode.interrogation.label, 'Oral exam');
+    expect(gradeLabels.last, 'complete');
   });
 
   testWidgets('le immagini nei testi non vengono caricate', (tester) async {

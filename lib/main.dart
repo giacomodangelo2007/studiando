@@ -21,6 +21,7 @@ import 'features/voice_page.dart';
 import 'study/plan.dart';
 import 'ui/theme.dart';
 import 'ui/widgets.dart';
+import 'l10n.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -41,26 +42,39 @@ class StudiandoApp extends StatelessWidget {
   const StudiandoApp({super.key});
 
   @override
-  Widget build(BuildContext context) => MaterialApp(
-    title: 'Studiando',
-    debugShowCheckedModeBanner: false,
-    theme: buildTheme(Brightness.light),
-    darkTheme: buildTheme(Brightness.dark),
-    locale: const Locale('it'),
-    supportedLocales: const [Locale('it')],
-    localizationsDelegates: GlobalMaterialLocalizations.delegates,
-    home: ListenableBuilder(
-      listenable: settings,
-      builder: (context, _) => settings.accepted ? const HomeShell() : const ConsentPage(),
-    ),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: settings,
+    builder: (context, _) {
+      final locale = Locale(english ? 'en' : 'it');
+      return MaterialApp(
+        // Cambiando lingua l'app riparte dalla schermata iniziale, tutta tradotta.
+        key: ValueKey(locale),
+        title: 'Studiando',
+        debugShowCheckedModeBanner: false,
+        theme: buildTheme(Brightness.light),
+        darkTheme: buildTheme(Brightness.dark),
+        locale: locale,
+        supportedLocales: [locale],
+        localizationsDelegates: GlobalMaterialLocalizations.delegates,
+        home: settings.accepted ? const HomeShell() : const ConsentPage(),
+      );
+    },
   );
 }
 
-const _sections = [
-  (icon: Icons.menu_book_outlined, label: 'Materie', title: 'I tuoi materiali'),
-  (icon: Icons.style_outlined, label: 'Ripassa', title: 'Ripasso'),
-  (icon: Icons.graphic_eq, label: 'Voce', title: 'Voce'),
-  (icon: Icons.travel_explore, label: 'Ricerca', title: 'Ricerca sul web'),
+List<({IconData icon, String label, String title})> get _sections => [
+  (
+    icon: Icons.menu_book_outlined,
+    label: tr('Materie', 'Subjects'),
+    title: tr('I tuoi materiali', 'Your materials'),
+  ),
+  (icon: Icons.style_outlined, label: tr('Ripassa', 'Review'), title: tr('Ripasso', 'Review')),
+  (icon: Icons.graphic_eq, label: tr('Voce', 'Voice'), title: tr('Voce', 'Voice')),
+  (
+    icon: Icons.travel_explore,
+    label: tr('Ricerca', 'Search'),
+    title: tr('Ricerca sul web', 'Web search'),
+  ),
 ];
 
 /// Barra in basso su telefono, barra laterale su schermi larghi.
@@ -116,12 +130,12 @@ class _HomeShellState extends State<HomeShell> {
                 ? TextButton.icon(
                     onPressed: () => _push(const LecturePage()),
                     icon: Icon(Icons.circle, size: 12, color: Theme.of(context).colorScheme.error),
-                    label: const Text('Registrazione'),
+                    label: Text(tr('Registrazione', 'Recording')),
                   )
                 : const SizedBox.shrink(),
           ),
           IconButton(
-            tooltip: 'Impostazioni',
+            tooltip: tr('Impostazioni', 'Settings'),
             icon: const Icon(Icons.settings_outlined),
             onPressed: () => _push(const SettingsPage()),
           ),
@@ -186,21 +200,27 @@ class _DueCards extends StatelessWidget {
               ),
             ),
           due == 0
-              ? const EmptyState(
+              ? EmptyState(
                   Icons.check_circle_outline,
-                  'Sei in pari',
-                  'Nessuna flashcard in scadenza.',
+                  tr('Sei in pari', 'You\'re all caught up'),
+                  tr('Nessuna flashcard in scadenza.', 'No flashcards due.'),
                 )
               : EmptyState(
                   Icons.style_outlined,
-                  '${plural(due, 'carta', 'carte')} da ripassare',
-                  'Di tutte le materie, in ordine casuale.',
+                  tr(
+                    '${plural(due, tr('carta', 'card'), tr('carte', 'cards'))} da ripassare',
+                    "${plural(due, 'card', 'cards')} to review",
+                  ),
+                  tr(
+                    'Di tutte le materie, in ordine casuale.',
+                    'From all subjects, in random order.',
+                  ),
                   action: FilledButton(
                     onPressed: () => Navigator.push(
                       context,
                       MaterialPageRoute<void>(builder: (_) => const ReviewPage()),
                     ),
-                    child: const Text('Inizia'),
+                    child: Text(tr('Inizia', 'Start')),
                   ),
                 ),
         ],

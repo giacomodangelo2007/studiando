@@ -2,6 +2,7 @@
 library;
 
 import '../data/library.dart';
+import '../l10n.dart';
 
 /// Giorni di calendario da [now] all'esame (negativi se è passato).
 int daysLeft(DateTime exam, DateTime now) {
@@ -24,11 +25,17 @@ List<String> todayPlan(StudyDoc doc, DateTime now) {
   final perDay = fresh == 0 ? 0 : (fresh / (days > 1 ? days - 1 : 1)).ceil();
   final tested = doc.results.any((r) => now.difference(r.date).inDays < 2);
   return [
-    if (doc.summary.isEmpty) 'Leggi il materiale e crea il riassunto',
-    if (doc.cards.isEmpty) 'Crea le flashcard',
-    if (perDay + due > 0) 'Ripassa ${perDay + due} flashcard',
-    if (days <= 7 && !tested) 'Fai un quiz',
-    if (days <= 3) 'Fatti interrogare a voce',
-    if (days <= 1) 'Rivedi le domande sbagliate nei voti',
+    if (doc.summary.isEmpty)
+      tr('Leggi il materiale e crea il riassunto', 'Read the material and create the summary'),
+    if (doc.cards.isEmpty) tr('Crea le flashcard', 'Create the flashcards'),
+    if (perDay + due > 0)
+      tr('Ripassa ${perDay + due} flashcard', 'Review ${perDay + due} flashcards'),
+    if (days <= 7 && !tested) tr('Fai un quiz', 'Take a quiz'),
+    if (days <= 3) tr('Fatti interrogare a voce', 'Take an oral exam'),
+    if (days <= 1)
+      tr(
+        'Rivedi le domande sbagliate nei voti',
+        'Go over the questions you got wrong in your grades',
+      ),
   ];
 }

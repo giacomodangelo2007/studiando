@@ -4,6 +4,7 @@ import 'dart:io';
 import 'dart:typed_data';
 
 import 'client.dart';
+import '../l10n.dart';
 
 sealed class LiveEvent {}
 
@@ -91,7 +92,7 @@ class LiveSession {
         headers: {'x-goog-api-key': apiKey},
       ).timeout(const Duration(seconds: 15));
     } on Exception {
-      throw GeminiException('Rete non raggiungibile.');
+      throw GeminiException(tr('Rete non raggiungibile.', 'Network unreachable.'));
     }
     socket.listen(
       (data) {
@@ -107,7 +108,12 @@ class LiveSession {
       onDone: () {
         if (!ready.isCompleted) {
           ready.completeError(
-            GeminiException('Sessione rifiutata: ${socket.closeReason ?? socket.closeCode}'),
+            GeminiException(
+              tr(
+                'Sessione rifiutata: ${socket.closeReason ?? socket.closeCode}',
+                'Session refused: ${socket.closeReason ?? socket.closeCode}',
+              ),
+            ),
           );
         } else if (identical(socket, _socket)) {
           _reconnect();
@@ -128,7 +134,9 @@ class LiveSession {
       await ready.future.timeout(const Duration(seconds: 15));
     } on TimeoutException {
       unawaited(socket.close());
-      throw GeminiException('Il modello $model non ha risposto.');
+      throw GeminiException(
+        tr('Il modello $model non ha risposto.', 'Model $model did not respond.'),
+      );
     }
     if (_closed) {
       unawaited(socket.close());
@@ -247,9 +255,12 @@ Map<String, dynamic> conversationSetup(
 };
 
 /// Funzione con cui il modello vocale chiede una ricerca sul web.
-const webSearchFunction = <String, dynamic>{
+Map<String, dynamic> get webSearchFunction => <String, dynamic>{
   'name': 'cerca_sul_web',
-  'description': 'Cerca sul web informazioni aggiornate e restituisce un riassunto.',
+  'description': tr(
+    'Cerca sul web informazioni aggiornate e restituisce un riassunto.',
+    'Searches the web for up-to-date information and returns a summary.',
+  ),
   'parameters': {
     'type': 'OBJECT',
     'properties': {
@@ -260,11 +271,11 @@ const webSearchFunction = <String, dynamic>{
 };
 
 /// `setup` per la sola trascrizione.
-const transcriptionSetup = <String, dynamic>{
+Map<String, dynamic> get transcriptionSetup => <String, dynamic>{
   'generationConfig': {
     'responseModalities': ['TEXT'],
   },
   'inputAudioTranscription': {
-    'languageCodes': ['it-IT'],
+    'languageCodes': [tr('it-IT', 'en-US')],
   },
 };

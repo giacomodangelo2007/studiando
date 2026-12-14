@@ -10,6 +10,7 @@ import '../data/library.dart';
 import '../gemini/client.dart';
 import '../gemini/live.dart';
 import '../gemini/models.dart';
+import '../l10n.dart';
 
 /// Un tratto di lezione: audio su disco e, in parallelo, trascrizione dal vivo.
 class _Segment {
@@ -137,7 +138,7 @@ class LectureRecorder extends ChangeNotifier {
       _index = 0;
       _bytes = 0;
       preview = '';
-      status = 'Registrazione in corso';
+      status = tr('Registrazione in corso', 'Recording');
       active = true;
       _segment = _open();
       _audio = stream.listen(_onAudio);
@@ -183,7 +184,10 @@ class LectureRecorder extends ChangeNotifier {
         }
         await _rebuild(lecture);
       } catch (e) {
-        status = 'Un tratto verrà recuperato più tardi: $e';
+        status = tr(
+          'Un tratto verrà recuperato più tardi: $e',
+          'A part will be recovered later: $e',
+        );
         notifyListeners();
       }
     });
@@ -193,7 +197,7 @@ class LectureRecorder extends ChangeNotifier {
     if (!active) return;
     active = false;
     busy = true;
-    status = 'Completo la trascrizione…';
+    status = tr('Completo la trascrizione…', 'Finishing the transcription…');
     notifyListeners();
     await _audio?.cancel();
     await mic.stop();
@@ -203,7 +207,9 @@ class LectureRecorder extends ChangeNotifier {
     await keepScreenOn(false);
     busy = false;
     preview = '';
-    status = pending(doc!) ? 'Salvata, con tratti da recuperare' : 'Lezione salvata';
+    status = pending(doc!)
+        ? tr('Salvata, con tratti da recuperare', 'Saved, with parts to recover')
+        : tr('Lezione salvata', 'Lecture saved');
     notifyListeners();
   }
 

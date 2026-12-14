@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../data/library.dart';
 import '../study/study_ai.dart';
 import '../ui/widgets.dart';
+import '../l10n.dart';
 
 class QuizPage extends StatefulWidget {
   const QuizPage(this.doc, {super.key});
@@ -38,7 +39,7 @@ class _QuizPageState extends State<QuizPage> {
     final level = open
         ? await runTask(
             context,
-            'Correggo…',
+            tr('Correggo…', 'Grading…'),
             () => grade(gemini, item.question, item.answer, given),
           )
         : (given == item.answer ? 4.0 : 0.0);
@@ -47,7 +48,10 @@ class _QuizPageState extends State<QuizPage> {
       _level = level;
       _levels.add(level);
       _report.writeln(
-        '- **${item.question}** — ${gradeLabels[level.round()]} (hai risposto: $given)',
+        tr(
+          '- **${item.question}** — ${gradeLabels[level.round()]} (hai risposto: $given)',
+          '- **${item.question}** — ${gradeLabels[level.round()]} (you answered: $given)',
+        ),
       );
     });
   }
@@ -75,14 +79,20 @@ class _QuizPageState extends State<QuizPage> {
             ? [
                 EmptyState(
                   Icons.flag_outlined,
-                  'Voto: ${outOfTen(_levels).toStringAsFixed(1)} su 10',
-                  'Salvato tra i voti del materiale.',
+                  tr(
+                    'Voto: ${outOfTen(_levels).toStringAsFixed(1)} su 10',
+                    'Grade: ${outOfTen(_levels).toStringAsFixed(1)} out of 10',
+                  ),
+                  tr('Salvato tra i voti del materiale.', "Saved with this material's grades."),
                 ),
                 Markdown(_report.toString()),
               ]
             : [
                 Text(
-                  'Domanda ${_levels.length + (_level == null ? 1 : 0)} di ${_items.length}',
+                  tr(
+                    'Domanda ${_levels.length + (_level == null ? 1 : 0)} di ${_items.length}',
+                    'Question ${_levels.length + (_level == null ? 1 : 0)} of ${_items.length}',
+                  ),
                   style: theme.textTheme.bodySmall,
                 ),
                 const SizedBox(height: 8),
@@ -95,7 +105,10 @@ class _QuizPageState extends State<QuizPage> {
                     minLines: 3,
                     maxLines: 8,
                     decoration: InputDecoration(
-                      labelText: 'La tua risposta, scritta o dettata',
+                      labelText: tr(
+                        'La tua risposta, scritta o dettata',
+                        'Your answer, typed or dictated',
+                      ),
                       alignLabelWithHint: true,
                       suffixIcon: MicButton(_answer),
                     ),
@@ -118,16 +131,22 @@ class _QuizPageState extends State<QuizPage> {
                 const SizedBox(height: 16),
                 if (_level case final level?) ...[
                   Text(
-                    level >= 3 ? 'Corretta' : 'Risposta ${gradeLabels[level.round()]}',
+                    level >= 3
+                        ? tr('Corretta', 'Correct')
+                        : tr(
+                            'Risposta ${gradeLabels[level.round()]}',
+                            'Answer ${gradeLabels[level.round()]}',
+                          ),
                     style: theme.textTheme.titleMedium?.copyWith(
                       color: level >= 3 ? theme.colorScheme.primary : theme.colorScheme.error,
                     ),
                   ),
-                  if (level < 4) Text('Soluzione: ${_item.answer}'),
+                  if (level < 4)
+                    Text(tr('Soluzione: ${_item.answer}', 'Solution: ${_item.answer}')),
                   const SizedBox(height: 12),
-                  FilledButton(onPressed: _next, child: const Text('Avanti')),
+                  FilledButton(onPressed: _next, child: Text(tr('Avanti', 'Next'))),
                 ] else
-                  FilledButton(onPressed: _check, child: const Text('Conferma')),
+                  FilledButton(onPressed: _check, child: Text(tr('Conferma', 'Confirm'))),
               ],
       ),
     );

@@ -7,6 +7,7 @@ import 'package:http/http.dart' as http;
 
 import '../audio/wav.dart';
 import 'models.dart';
+import '../l10n.dart';
 
 typedef Attachment = ({String mimeType, Uint8List bytes});
 typedef Research = ({String status, String text});
@@ -68,9 +69,12 @@ class GeminiClient {
         await _http.send(request).timeout(timeout),
       ).timeout(timeout);
     } on TimeoutException {
-      throw GeminiException('Il modello non ha risposto in tempo.', 504);
+      throw GeminiException(
+        tr('Il modello non ha risposto in tempo.', 'The model did not respond in time.'),
+        504,
+      );
     } on Exception {
-      throw GeminiException('Rete non raggiungibile.', 503);
+      throw GeminiException(tr('Rete non raggiungibile.', 'Network unreachable.'), 503);
     }
     Object? json;
     try {
@@ -85,10 +89,17 @@ class GeminiClient {
   static String _describe(int status, Object? json) {
     final detail = json is Map && json['error'] is Map
         ? '${json['error']['message']}'
-        : 'risposta non valida';
-    if (status == 429) return 'Quota gratuita esaurita per ora. Riprova più tardi.';
-    if (status == 401 || detail.contains('API key')) return 'Chiave API non valida.';
-    return 'Errore $status: $detail';
+        : tr('risposta non valida', 'invalid response');
+    if (status == 429) {
+      return tr(
+        'Quota gratuita esaurita per ora. Riprova più tardi.',
+        'Free quota used up for now. Try again later.',
+      );
+    }
+    if (status == 401 || detail.contains('API key')) {
+      return tr('Chiave API non valida.', 'Invalid API key.');
+    }
+    return tr('Errore $status: $detail', 'Error $status: $detail');
   }
 
   Future<T> _withFallback<T>(List<String> chain, Future<T> Function(String model) call) async {
@@ -145,14 +156,24 @@ class GeminiClient {
         Duration(seconds: files.isEmpty ? 120 : 600),
       );
       if (json['candidates']?[0]?['finishReason'] == 'MAX_TOKENS') {
-        throw AppException('Materiale troppo lungo per una sola lettura: dividilo in parti.');
+        throw AppException(
+          tr(
+            'Materiale troppo lungo per una sola lettura: dividilo in parti.',
+            'Material too long to read at once: split it into parts.',
+          ),
+        );
       }
       final parts = json['candidates']?[0]?['content']?['parts'] as List? ?? const [];
       final text = [
         for (final p in parts)
           if (p['thought'] != true && p['text'] != null) p['text'] as String,
       ].join();
-      if (text.isEmpty) throw GeminiException('Il modello $model non ha prodotto testo.', 502);
+      if (text.isEmpty) {
+        throw GeminiException(
+          tr('Il modello $model non ha prodotto testo.', 'Model $model produced no text.'),
+          502,
+        );
+      }
       return text;
     });
   }
@@ -206,7 +227,10 @@ class GeminiClient {
         final wav = audio.length > 4 && String.fromCharCodes(audio, 0, 4) == 'RIFF';
         return wav ? audio : wavFromPcm(audio, rate: 24000);
       }
-      throw GeminiException('Il modello $model non ha prodotto audio.', 502);
+      throw GeminiException(
+        tr('Il modello $model non ha prodotto audio.', 'Model $model produced no audio.'),
+        502,
+      );
     });
   }
 
@@ -216,7 +240,10 @@ class GeminiClient {
     final json = await _send('POST', 'interactions', {
       'agent': Models.agent,
       'agent_config': {'type': 'antigravity', 'model': deep ? Models.agentDeep : Models.agentQuick},
-      'input': 'Cerca sul web e rispondi in italiano citando le fonti con i link.\n\n$question',
+      'input': tr(
+        'Cerca sul web e rispondi in italiano citando le fonti con i link.\n\n$question',
+        'Search the web and answer in English, citing sources with links.\n\n$question',
+      ),
       'environment': 'remote',
       'background': true,
       'tools': [

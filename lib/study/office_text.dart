@@ -8,6 +8,7 @@ import 'package:archive/archive.dart';
 import 'package:xml/xml.dart';
 
 import '../gemini/client.dart';
+import '../l10n.dart';
 
 /// Oltre questa misura un file interno è sospetto (archivio costruito per esplodere).
 const _maxEntry = 40 * 1024 * 1024;
@@ -47,13 +48,19 @@ String officeText(Uint8List bytes, String extension) {
         ];
         return [
           for (final (i, slide) in slides.indexed)
-            if (slide.isNotEmpty) '## Diapositiva ${i + 1}\n$slide',
+            if (slide.isNotEmpty)
+              tr('## Diapositiva ${i + 1}\n$slide', '## Slide ${i + 1}\n$slide'),
         ].join('\n\n');
       }(),
     };
     if (text.isEmpty) throw const FormatException('vuoto');
     return text;
   } catch (_) {
-    throw AppException('Non riesco a leggere il testo di questo file .$extension.');
+    throw AppException(
+      tr(
+        'Non riesco a leggere il testo di questo file .$extension.',
+        "I can't read the text of this .$extension file.",
+      ),
+    );
   }
 }

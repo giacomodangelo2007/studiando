@@ -4,6 +4,7 @@ import '../app_state.dart';
 import '../data/library.dart';
 import '../ui/widgets.dart';
 import 'voice_page.dart';
+import '../l10n.dart';
 
 String _describe(BuildContext context, Chat chat) {
   final local = chat.date.toLocal();
@@ -18,7 +19,7 @@ class ChatsPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Conversazioni')),
+    appBar: AppBar(title: Text(tr('Conversazioni', 'Conversations'))),
     body: ListenableBuilder(
       listenable: library,
       builder: (context, _) {
@@ -26,10 +27,10 @@ class ChatsPage extends StatelessWidget {
         return PageBody(
           children: [
             if (chats.isEmpty)
-              const EmptyState(
+              EmptyState(
                 Icons.forum_outlined,
-                'Nessuna conversazione',
-                'Quelle a voce vengono salvate qui.',
+                tr('Nessuna conversazione', 'No conversations'),
+                tr('Quelle a voce vengono salvate qui.', 'Voice conversations are saved here.'),
               ),
             for (final chat in chats)
               Card(
@@ -37,10 +38,14 @@ class ChatsPage extends StatelessWidget {
                   title: Text(chat.title),
                   subtitle: Text(_describe(context, chat)),
                   trailing: IconButton(
-                    tooltip: 'Elimina la conversazione',
+                    tooltip: tr('Elimina la conversazione', 'Delete conversation'),
                     icon: const Icon(Icons.delete_outline),
                     onPressed: () async {
-                      if (await confirm(context, 'Eliminare la conversazione?', 'Elimina')) {
+                      if (await confirm(
+                        context,
+                        tr('Eliminare la conversazione?', 'Delete this conversation?'),
+                        tr('Elimina', 'Delete'),
+                      )) {
                         await library.deleteChat(chat.id);
                       }
                     },

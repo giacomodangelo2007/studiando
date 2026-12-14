@@ -5,6 +5,7 @@ import '../data/library.dart';
 import '../ui/widgets.dart';
 import '../voice/voice_session.dart';
 import 'chats_page.dart';
+import '../l10n.dart';
 
 /// Apre la conversazione su un materiale, a tutto schermo.
 Future<void> openVoice(BuildContext context, VoiceMode mode, StudyDoc doc) async {
@@ -38,7 +39,7 @@ class _VoicePageState extends State<VoicePage> {
   Future<void> _start() async {
     final doc = library[_docId ?? ''];
     if (_mode != VoiceMode.tutor && doc == null) {
-      return showMessage(context, 'Scegli prima il materiale.');
+      return showMessage(context, tr('Scegli prima il materiale.', 'Choose the material first.'));
     }
     try {
       await voice.start(_mode, doc);
@@ -76,7 +77,7 @@ class _VoicePageState extends State<VoicePage> {
             if (_mode != VoiceMode.tutor)
               DropdownMenu<String>(
                 expandedInsets: EdgeInsets.zero,
-                label: const Text('Materiale'),
+                label: Text(tr('Materiale', 'Material')),
                 initialSelection: library[_docId ?? ''] == null ? null : _docId,
                 onSelected: (id) => _docId = id,
                 dropdownMenuEntries: [
@@ -92,7 +93,7 @@ class _VoicePageState extends State<VoicePage> {
                 MaterialPageRoute<void>(builder: (_) => const ChatsPage()),
               ),
               icon: const Icon(Icons.history),
-              label: const Text('Conversazioni passate'),
+              label: Text(tr('Conversazioni passate', 'Past conversations')),
             ),
           if (voice.status.isNotEmpty)
             Semantics(
@@ -113,17 +114,20 @@ class _VoicePageState extends State<VoicePage> {
               style: FilledButton.styleFrom(backgroundColor: theme.colorScheme.error),
               onPressed: voice.stop,
               icon: const Icon(Icons.stop),
-              label: const Text('Termina'),
+              label: Text(tr('Termina', 'Stop')),
             )
           else if (!voice.busy)
             FilledButton.icon(
               onPressed: _start,
               icon: const Icon(Icons.mic),
-              label: const Text('Inizia a parlare'),
+              label: Text(tr('Inizia a parlare', 'Start talking')),
             ),
           if (voice.canEvaluate) ...[
             const SizedBox(height: 8),
-            OutlinedButton(onPressed: voice.evaluate, child: const Text('Valuta le risposte')),
+            OutlinedButton(
+              onPressed: voice.evaluate,
+              child: Text(tr('Valuta le risposte', 'Grade my answers')),
+            ),
           ],
           if (voice.outcome case final result?)
             Card(
@@ -133,7 +137,10 @@ class _VoicePageState extends State<VoicePage> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      '${result.kind}: ${result.score.toStringAsFixed(1)} su 10',
+                      tr(
+                        '${result.kind}: ${result.score.toStringAsFixed(1)} su 10',
+                        '${result.kind}: ${result.score.toStringAsFixed(1)} out of 10',
+                      ),
                       style: theme.textTheme.headlineSmall,
                     ),
                     const SizedBox(height: 8),
@@ -143,10 +150,13 @@ class _VoicePageState extends State<VoicePage> {
               ),
             ),
           if (voice.turns.isEmpty && idle)
-            const EmptyState(
+            EmptyState(
               Icons.graphic_eq,
-              'Parla con il tuo tutor',
-              'Tieni l\'app aperta: se esci, la conversazione termina.',
+              tr('Parla con il tuo tutor', 'Talk with your tutor'),
+              tr(
+                'Tieni l\'app aperta: se esci, la conversazione termina.',
+                'Keep the app open: if you leave, the conversation ends.',
+              ),
             ),
           for (final turn in voice.turns) Bubble(turn),
         ],

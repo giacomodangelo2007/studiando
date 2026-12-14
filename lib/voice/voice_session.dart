@@ -10,14 +10,18 @@ import '../gemini/live.dart';
 import '../gemini/models.dart';
 import '../study/research.dart';
 import '../study/study_ai.dart';
+import '../l10n.dart';
 
 enum VoiceMode {
-  interrogation('Interroga'),
-  review('Ripasso'),
-  tutor('Tutor');
+  interrogation,
+  review,
+  tutor;
 
-  const VoiceMode(this.label);
-  final String label;
+  String get label => switch (this) {
+    interrogation => tr('Interroga', 'Oral exam'),
+    review => tr('Ripasso', 'Review'),
+    tutor => 'Tutor',
+  };
 }
 
 /// Conversazione a voce; vive oltre la schermata che la mostra.
@@ -49,7 +53,7 @@ class VoiceSession extends ChangeNotifier {
     _chat = null;
     outcome = null;
     _newTurn = true;
-    _set('Collegamento…', busy: true);
+    _set(tr('Collegamento…', 'Connecting…'), busy: true);
     try {
       final String instructions;
       switch (mode) {
@@ -58,7 +62,14 @@ class VoiceSession extends ChangeNotifier {
         case VoiceMode.review:
           final due = doc!.dueCards(DateTime.now().toUtc());
           _cards = (due.isEmpty ? doc.cards : due).take(30).toList();
-          if (_cards.isEmpty) throw AppException('Questo materiale non ha ancora flashcard.');
+          if (_cards.isEmpty) {
+            throw AppException(
+              tr(
+                'Questo materiale non ha ancora flashcard.',
+                'This material has no flashcards yet.',
+              ),
+            );
+          }
           instructions = reviewInstructions(_cards);
         case VoiceMode.tutor:
           instructions = tutorInstructions;
@@ -84,8 +95,10 @@ class VoiceSession extends ChangeNotifier {
       });
       active = true;
       _chat = Chat(mode == VoiceMode.tutor ? 'Tutor' : doc!.title, mode.label, turns);
-      session.sendText(mode == VoiceMode.tutor ? 'Ciao!' : 'Iniziamo.');
-      _set('In ascolto', busy: false);
+      session.sendText(
+        mode == VoiceMode.tutor ? tr('Ciao!', 'Hi!') : tr('Iniziamo.', "Let's start."),
+      );
+      _set(tr('In ascolto', 'Listening'), busy: false);
     } catch (e) {
       await _shutdown();
       _set('$e', busy: false);
@@ -95,17 +108,20 @@ class VoiceSession extends ChangeNotifier {
   Future<void> stop() async {
     if (!active) return;
     await _shutdown();
-    _set('Conversazione terminata');
+    _set(tr('Conversazione terminata', 'Conversation ended'));
     _keep();
     if (canEvaluate) await evaluate();
   }
 
   Future<void> evaluate() async {
     final doc = this.doc!;
-    _set('Valuto le risposte…', busy: true);
+    _set(tr('Valuto le risposte…', 'Grading your answers…'), busy: true);
     try {
       final transcript = turns
-          .map((t) => '${t.mine ? 'Studente' : 'Professore'}: ${t.text.trim()}')
+          .map(
+            (t) =>
+                '${t.mine ? tr('Studente', 'Student') : tr('Professore', 'Teacher')}: ${t.text.trim()}',
+          )
           .join('\n');
       final result = mode == VoiceMode.review
           ? await gradeReview(gemini, transcript, _cards)
@@ -113,7 +129,7 @@ class VoiceSession extends ChangeNotifier {
       doc.results.insert(0, result);
       await library.save(doc);
       outcome = result;
-      _set('Valutazione salvata', busy: false);
+      _set(tr('Valutazione salvata', 'Grade saved'), busy: false);
     } catch (e) {
       _set('$e', busy: false);
     }
@@ -143,7 +159,11 @@ class VoiceSession extends ChangeNotifier {
     final chat = _chat;
     if (chat == null || !chat.turns.any((t) => t.mine)) return;
     unawaited(
-      library.saveChat(chat).catchError((Object e) => _set('Conversazione non salvata: $e')),
+      library
+          .saveChat(chat)
+          .catchError(
+            (Object e) => _set(tr('Conversazione non salvata: $e', 'Conversation not saved: $e')),
+          ),
     );
   }
 
@@ -179,7 +199,7 @@ class VoiceSession extends ChangeNotifier {
         if (error != null) {
           unawaited(stop());
         } else {
-          _set(online ? 'In ascolto' : 'Riconnessione…');
+          _set(online ? tr('In ascolto', 'Listening') : tr('Riconnessione…', 'Reconnecting…'));
         }
       case UserText():
         break;
@@ -188,7 +208,7 @@ class VoiceSession extends ChangeNotifier {
 
   Future<void> _search(ToolCall call) async {
     final question = call.args['domanda'] as String? ?? '';
-    _set('Cerco sul web…');
+    _set(tr('Cerco sul web…', 'Searching the web…'));
     Map<String, dynamic> response;
     try {
       final answer = await runResearch(gemini, question);
@@ -199,6 +219,6 @@ class VoiceSession extends ChangeNotifier {
       response = {'errore': '$e'};
     }
     _session?.respond(call, response);
-    if (active) _set('In ascolto');
+    if (active) _set(tr('In ascolto', 'Listening'));
   }
 }

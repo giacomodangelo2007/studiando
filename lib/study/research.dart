@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:flutter/foundation.dart';
 
 import '../gemini/client.dart';
+import '../l10n.dart';
 
 /// Ricerca sul web con l'agente: avvia e attende il risultato (markdown).
 Future<String> runResearch(GeminiClient client, String question, {bool deep = false}) async {
@@ -15,7 +16,9 @@ Future<String> runResearch(GeminiClient client, String question, {bool deep = fa
     if (research.text.isEmpty) break;
     return research.text;
   }
-  throw AppException('La ricerca non ha dato risultati. Riprova.');
+  throw AppException(
+    tr('La ricerca non ha dato risultati. Riprova.', 'The search returned no results. Try again.'),
+  );
 }
 
 /// Ricerca avviata dalla schermata; prosegue anche se si cambia sezione.

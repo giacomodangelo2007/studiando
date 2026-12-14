@@ -5,6 +5,7 @@ import '../data/library.dart';
 import '../study/study_ai.dart';
 import '../ui/widgets.dart';
 import 'voice_page.dart';
+import '../l10n.dart';
 
 /// Domande scritte sul materiale, con le fonti. La conversazione resta salvata.
 class ChatTab extends StatefulWidget {
@@ -69,10 +70,13 @@ class _ChatTabState extends State<ChatTab> {
           child: PageBody(
             children: [
               if (turns.isEmpty)
-                const EmptyState(
+                EmptyState(
                   Icons.chat_outlined,
-                  'Chiedi al materiale',
-                  'Le risposte indicano i passi da cui vengono.',
+                  tr('Chiedi al materiale', 'Ask your material'),
+                  tr(
+                    'Le risposte indicano i passi da cui vengono.',
+                    'Answers point to the passages they come from.',
+                  ),
                 )
               else
                 Align(
@@ -84,7 +88,7 @@ class _ChatTabState extends State<ChatTab> {
                             () => _fresh = Chat(widget.doc.title, 'Chat', [], docId: widget.doc.id),
                           ),
                     icon: const Icon(Icons.add_comment_outlined),
-                    label: const Text('Nuova chat'),
+                    label: Text(tr('Nuova chat', 'New chat')),
                   ),
                 ),
               for (final turn in turns) Bubble(turn),
@@ -93,7 +97,7 @@ class _ChatTabState extends State<ChatTab> {
             ],
           ),
         ),
-        InputBar(_question, hint: 'Fai una domanda', onSend: _send),
+        InputBar(_question, hint: tr('Fai una domanda', 'Ask a question'), onSend: _send),
       ],
     );
   }

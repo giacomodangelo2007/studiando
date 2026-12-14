@@ -4,8 +4,12 @@ import '../app_state.dart';
 import '../data/library.dart';
 import '../study/study_ai.dart';
 import '../ui/widgets.dart';
+import '../l10n.dart';
 
-const _voiceHint = 'Detta o scrivi: che mappa vuoi, o cosa cambiare';
+String get _voiceHint => tr(
+  'Detta o scrivi: che mappa vuoi, o cosa cambiare',
+  'Dictate or type: which map you want, or what to change',
+);
 
 /// Le mappe di un materiale, con i tre modi di crearne una.
 class MapsTab extends StatelessWidget {
@@ -17,7 +21,7 @@ class MapsTab extends StatelessWidget {
       Navigator.push(context, MaterialPageRoute<void>(builder: (_) => MapPage(doc.id, root)));
 
   Future<void> _generate(BuildContext context, String request) async {
-    final map = await runTask(context, 'Disegno la mappa…', () async {
+    final map = await runTask(context, tr('Disegno la mappa…', 'Drawing the map…'), () async {
       final map = await makeMap(gemini, doc, request: request);
       doc.maps.add(map);
       await library.save(doc);
@@ -36,17 +40,19 @@ class MapsTab extends StatelessWidget {
           FilledButton.icon(
             onPressed: () => _generate(context, ''),
             icon: const Icon(Icons.auto_awesome),
-            label: const Text('Crea in automatico'),
+            label: Text(tr('Crea in automatico', 'Create automatically')),
           ),
           OutlinedButton.icon(
             onPressed: () async {
-              final text = await askText(context, 'Che mappa vuoi?', [_voiceHint], dictate: true);
+              final text = await askText(context, tr('Che mappa vuoi?', 'Which map do you want?'), [
+                _voiceHint,
+              ], dictate: true);
               if (text != null && text.first.isNotEmpty && context.mounted) {
                 await _generate(context, text.first);
               }
             },
             icon: const Icon(Icons.mic_none),
-            label: const Text('Crea a voce'),
+            label: Text(tr('Crea a voce', 'Create by voice')),
           ),
           OutlinedButton.icon(
             onPressed: () async {
@@ -56,23 +62,26 @@ class MapsTab extends StatelessWidget {
               if (context.mounted) _open(context, map);
             },
             icon: const Icon(Icons.edit_outlined),
-            label: const Text('Vuota, a mano'),
+            label: Text(tr('Vuota, a mano', 'Blank, by hand')),
           ),
         ],
       ),
       const SizedBox(height: 12),
       if (doc.maps.isEmpty)
-        const EmptyState(
+        EmptyState(
           Icons.account_tree_outlined,
-          'Nessuna mappa',
-          'Mappe mentali e schemi del materiale, tutti modificabili.',
+          tr('Nessuna mappa', 'No maps'),
+          tr(
+            'Mappe mentali e schemi del materiale, tutti modificabili.',
+            'Mind maps and outlines of the material, all editable.',
+          ),
         ),
       for (final map in doc.maps)
         Card(
           child: ListTile(
             leading: const Icon(Icons.account_tree_outlined),
             title: Text(map.text),
-            subtitle: Text(plural(map.size, 'nodo', 'nodi')),
+            subtitle: Text(plural(map.size, tr('nodo', 'node'), tr('nodi', 'nodes'))),
             onTap: () => _open(context, map),
           ),
         ),
@@ -109,7 +118,7 @@ class _MapPageState extends State<MapPage> {
     try {
       await library.save(_doc);
     } catch (e) {
-      if (mounted) showMessage(context, 'Modifica non salvata: $e');
+      if (mounted) showMessage(context, tr('Modifica non salvata: $e', 'Change not saved: $e'));
     }
   }
 
@@ -119,7 +128,7 @@ class _MapPageState extends State<MapPage> {
     if (request.isEmpty) return;
     final changed = await runTask(
       context,
-      'Modifico la mappa…',
+      tr('Modifico la mappa…', 'Editing the map…'),
       () => makeMap(gemini, _doc, request: request, current: _root),
     );
     if (changed == null || !mounted) return;
@@ -129,9 +138,9 @@ class _MapPageState extends State<MapPage> {
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: const Text('Mappa modificata'),
+        content: Text(tr('Mappa modificata', 'Map updated')),
         action: SnackBarAction(
-          label: 'Annulla',
+          label: tr('Annulla', 'Undo'),
           onPressed: () => _change(() => _root.replaceWith(before)),
         ),
       ),
@@ -139,7 +148,13 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<String?> _ask(String title, [String initial = '']) async {
-    final text = await askText(context, title, ['Testo'], initial: [initial], dictate: true);
+    final text = await askText(
+      context,
+      title,
+      [tr('Testo', 'Text')],
+      initial: [initial],
+      dictate: true,
+    );
     return text == null || text.first.isEmpty ? null : text.first;
   }
 
@@ -157,14 +172,23 @@ class _MapPageState extends State<MapPage> {
             mainAxisSize: MainAxisSize.min,
             children: [
               for (final (value, icon, label) in [
-                ('rename', Icons.edit_outlined, 'Cambia testo'),
-                ('child', Icons.subdirectory_arrow_right, 'Aggiungi un ramo'),
+                ('rename', Icons.edit_outlined, tr('Cambia testo', 'Change text')),
+                ('child', Icons.subdirectory_arrow_right, tr('Aggiungi un ramo', 'Add a branch')),
                 if (parent != null) ...[
-                  ('sibling', Icons.add, 'Aggiungi accanto'),
-                  if (index > 0) ('up', Icons.arrow_upward, 'Sposta su'),
-                  if (index < siblings!.length - 1) ('down', Icons.arrow_downward, 'Sposta giù'),
-                  ('move', Icons.drive_file_move_outlined, 'Sposta sotto un altro nodo'),
-                  ('delete', Icons.delete_outline, 'Elimina il nodo e i suoi rami'),
+                  ('sibling', Icons.add, tr('Aggiungi accanto', 'Add alongside')),
+                  if (index > 0) ('up', Icons.arrow_upward, tr('Sposta su', 'Move up')),
+                  if (index < siblings!.length - 1)
+                    ('down', Icons.arrow_downward, tr('Sposta giù', 'Move down')),
+                  (
+                    'move',
+                    Icons.drive_file_move_outlined,
+                    tr('Sposta sotto un altro nodo', 'Move under another node'),
+                  ),
+                  (
+                    'delete',
+                    Icons.delete_outline,
+                    tr('Elimina il nodo e i suoi rami', 'Delete node and its branches'),
+                  ),
                 ],
               ])
                 ListTile(
@@ -180,10 +204,10 @@ class _MapPageState extends State<MapPage> {
     if (choice == null || !mounted) return;
     switch (choice) {
       case 'rename':
-        final text = await _ask('Cambia testo', node.text);
+        final text = await _ask(tr('Cambia testo', 'Change text'), node.text);
         if (text != null) await _change(() => node.text = text);
       case 'child' || 'sibling':
-        final text = await _ask('Nuovo nodo');
+        final text = await _ask(tr('Nuovo nodo', 'New node'));
         if (text == null) return;
         await _change(() {
           if (choice == 'child') {
@@ -201,7 +225,7 @@ class _MapPageState extends State<MapPage> {
         final target = await showDialog<MapNode>(
           context: context,
           builder: (context) => SimpleDialog(
-            title: const Text('Sposta sotto…'),
+            title: Text(tr('Sposta sotto…', 'Move under…')),
             children: [
               for (final (other, depth) in _root.walk())
                 // Non sotto se stesso o un proprio ramo.
@@ -227,7 +251,13 @@ class _MapPageState extends State<MapPage> {
   }
 
   Future<void> _delete() async {
-    if (!await confirm(context, 'Eliminare la mappa "${_root.text}"?', 'Elimina')) return;
+    if (!await confirm(
+      context,
+      tr('Eliminare la mappa "${_root.text}"?', 'Delete the map "${_root.text}"?'),
+      tr('Elimina', 'Delete'),
+    )) {
+      return;
+    }
     final doc = _doc..maps.remove(_root);
     if (mounted) Navigator.pop(context);
     await library.save(doc);
@@ -290,12 +320,12 @@ class _MapPageState extends State<MapPage> {
       title: Text(_root.text, overflow: TextOverflow.ellipsis),
       actions: [
         IconButton(
-          tooltip: _outline ? 'Vista mappa' : 'Vista schema',
+          tooltip: _outline ? tr('Vista mappa', 'Map view') : tr('Vista schema', 'Outline view'),
           icon: Icon(_outline ? Icons.account_tree_outlined : Icons.format_list_bulleted),
           onPressed: () => setState(() => _outline = !_outline),
         ),
         IconButton(
-          tooltip: 'Elimina la mappa',
+          tooltip: tr('Elimina la mappa', 'Delete map'),
           icon: const Icon(Icons.delete_outline),
           onPressed: _delete,
         ),

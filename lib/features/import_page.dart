@@ -15,6 +15,7 @@ import 'doc_page.dart';
 import 'edit_page.dart';
 import 'lecture_page.dart';
 import 'share.dart';
+import '../l10n.dart';
 
 const _mimeTypes = {
   'pdf': 'application/pdf',
@@ -25,14 +26,18 @@ const _mimeTypes = {
 };
 
 enum _Source {
-  files(Icons.upload_file, 'Foto, PDF, Word, PowerPoint, testo'),
-  gallery(Icons.photo_library_outlined, 'Foto dalla galleria'),
-  camera(Icons.photo_camera_outlined, 'Scatta foto');
+  files(Icons.upload_file),
+  gallery(Icons.photo_library_outlined),
+  camera(Icons.photo_camera_outlined);
 
-  const _Source(this.icon, this.label);
+  const _Source(this.icon);
 
   final IconData icon;
-  final String label;
+  String get label => switch (this) {
+    files => tr('Foto, PDF, Word, PowerPoint, testo', 'Photos, PDF, Word, PowerPoint, text'),
+    gallery => tr('Foto dalla galleria', 'Photos from gallery'),
+    camera => tr('Scatta foto', 'Take a photo'),
+  };
 
   /// Galleria e fotocamera esistono solo sul telefono.
   static List<_Source> get available => Platform.isAndroid ? values : const [files];
@@ -42,10 +47,16 @@ enum _Source {
 Future<void> addMaterial(BuildContext context, {StudyDoc? to}) async {
   // Il recupero di una lezione riscrive il testo: cancellerebbe le aggiunte.
   if (to != null && (recorder.active || recorder.busy) && recorder.doc?.id == to.id) {
-    return showMessage(context, 'Prima termina la registrazione della lezione.');
+    return showMessage(
+      context,
+      tr('Prima termina la registrazione della lezione.', 'Finish recording the lecture first.'),
+    );
   }
   if (to != null && recorder.pending(to)) {
-    return showMessage(context, 'Prima recupera l\'audio non trascritto.');
+    return showMessage(
+      context,
+      tr('Prima recupera l\'audio non trascritto.', 'Recover the untranscribed audio first.'),
+    );
   }
   final choice = await showModalBottomSheet<Object>(
     context: context,
@@ -57,11 +68,19 @@ Future<void> addMaterial(BuildContext context, {StudyDoc? to}) async {
           mainAxisSize: MainAxisSize.min,
           children: [
             for (final (value, icon, label) in [
-              ('write', Icons.edit_note, 'Scrivi, detta o incolla testo'),
+              (
+                'write',
+                Icons.edit_note,
+                tr('Scrivi, detta o incolla testo', 'Type, dictate or paste text'),
+              ),
               for (final s in _Source.available) (s, s.icon, s.label),
               if (to == null) ...[
-                ('lecture', Icons.mic_none, 'Registra una lezione'),
-                ('shared', Icons.group_outlined, 'Ricevuto da un compagno'),
+                ('lecture', Icons.mic_none, tr('Registra una lezione', 'Record a lecture')),
+                (
+                  'shared',
+                  Icons.group_outlined,
+                  tr('Ricevuto da un compagno', 'Received from a classmate'),
+                ),
               ],
             ])
               ListTile(
@@ -151,7 +170,13 @@ class _ImportPageState extends State<_ImportPage> {
       if (!mounted) return;
       setState(() {});
       if (tooBig > 0) {
-        showMessage(context, 'File oltre i ${maxRequestBytes >> 20} MB non aggiunti: $tooBig.');
+        showMessage(
+          context,
+          tr(
+            'File oltre i ${maxRequestBytes >> 20} MB non aggiunti: $tooBig.',
+            'Files over ${maxRequestBytes >> 20} MB not added: $tooBig.',
+          ),
+        );
       }
     } catch (e) {
       if (mounted) showMessage(context, e);
@@ -163,7 +188,7 @@ class _ImportPageState extends State<_ImportPage> {
     final parts = splitParts(_files);
     setState(() {
       _parts = parts;
-      _status = List.filled(parts.length, 'In attesa');
+      _status = List.filled(parts.length, tr('In attesa', 'Waiting'));
     });
     _elapsed
       ..reset()
@@ -202,8 +227,18 @@ class _ImportPageState extends State<_ImportPage> {
   }
 
   Future<void> _leave() async {
-    if (_parts != null) return showMessage(context, 'Attendi la fine della lettura.');
-    if (_files.isEmpty || await confirm(context, 'Scartare i file scelti?', 'Scarta')) {
+    if (_parts != null) {
+      return showMessage(
+        context,
+        tr('Attendi la fine della lettura.', 'Wait until reading is finished.'),
+      );
+    }
+    if (_files.isEmpty ||
+        await confirm(
+          context,
+          tr('Scartare i file scelti?', 'Discard the chosen files?'),
+          tr('Scarta', 'Discard'),
+        )) {
       if (mounted) Navigator.pop(context);
     }
   }
@@ -215,7 +250,13 @@ class _ImportPageState extends State<_ImportPage> {
       if (!didPop) _leave();
     },
     child: Scaffold(
-      appBar: AppBar(title: Text(widget.to == null ? 'Nuovo materiale' : 'Aggiungi materiale')),
+      appBar: AppBar(
+        title: Text(
+          widget.to == null
+              ? tr('Nuovo materiale', 'New material')
+              : tr('Aggiungi materiale', 'Add material'),
+        ),
+      ),
       body: _parts != null
           ? _progress(_parts!)
           : PageBody(
@@ -248,7 +289,7 @@ class _ImportPageState extends State<_ImportPage> {
                           : const Icon(Icons.description_outlined),
                       title: Text(entry.$1, maxLines: 1, overflow: TextOverflow.ellipsis),
                       trailing: IconButton(
-                        tooltip: 'Togli',
+                        tooltip: tr('Togli', 'Remove'),
                         icon: const Icon(Icons.close, size: 18),
                         onPressed: () => setState(() => _files.remove(entry)),
                       ),
@@ -258,7 +299,9 @@ class _ImportPageState extends State<_ImportPage> {
                 FilledButton(
                   onPressed: _files.isEmpty ? null : _read,
                   child: Text(
-                    _files.isEmpty ? 'Scegli almeno un file' : 'Leggi (${_files.length})',
+                    _files.isEmpty
+                        ? tr('Scegli almeno un file', 'Choose at least one file')
+                        : tr('Leggi (${_files.length})', 'Read (${_files.length})'),
                   ),
                 ),
               ],
@@ -267,17 +310,20 @@ class _ImportPageState extends State<_ImportPage> {
   );
 
   Widget _progress(List<List<NamedFile>> parts) {
-    final finished = _status.where((s) => s == 'Fatto').length;
+    final finished = _status.where((s) => s == tr('Fatto', 'Done')).length;
     return PageBody(
       children: [
         Semantics(
           liveRegion: true,
           child: Text(
-            'Lette $finished parti di ${parts.length}',
+            tr(
+              'Lette $finished parti di ${parts.length}',
+              '$finished of ${parts.length} parts read',
+            ),
             style: Theme.of(context).textTheme.titleMedium,
           ),
         ),
-        Text('${_elapsed.elapsed.inSeconds} secondi'),
+        Text(tr('${_elapsed.elapsed.inSeconds} secondi', '${_elapsed.elapsed.inSeconds} seconds')),
         const SizedBox(height: 8),
         // Con una parte sola non c'è una percentuale: la barra scorre.
         LinearProgressIndicator(value: finished == 0 ? null : finished / parts.length),
@@ -286,16 +332,24 @@ class _ImportPageState extends State<_ImportPage> {
           Card(
             child: ListTile(
               leading: switch (_status[i]) {
-                'Fatto' => Icon(Icons.check_circle, color: Theme.of(context).colorScheme.primary),
-                'In attesa' => const Icon(Icons.schedule),
-                'Non riuscita' => const Icon(Icons.error_outline),
+                final s when s == tr('Fatto', 'Done') => Icon(
+                  Icons.check_circle,
+                  color: Theme.of(context).colorScheme.primary,
+                ),
+                final s when s == tr('In attesa', 'Waiting') => const Icon(Icons.schedule),
+                final s when s == tr('Non riuscita', 'Failed') => const Icon(Icons.error_outline),
                 _ => const SizedBox.square(
                   dimension: 22,
                   child: CircularProgressIndicator(strokeWidth: 2.5),
                 ),
               },
               title: Text(
-                part.length == 1 ? part.first.$1 : '${part.first.$1} e altri ${part.length - 1}',
+                part.length == 1
+                    ? part.first.$1
+                    : tr(
+                        '${part.first.$1} e altri ${part.length - 1}',
+                        '${part.first.$1} and ${part.length - 1} more',
+                      ),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
               ),

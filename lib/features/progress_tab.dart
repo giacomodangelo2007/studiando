@@ -4,15 +4,16 @@ import '../app_state.dart';
 import '../data/library.dart';
 import '../study/plan.dart';
 import '../ui/widgets.dart';
+import '../l10n.dart';
 
 /// Quando è l'esame e cosa resta da fare.
 String examLabel(StudyDoc doc, DateTime now) {
   final days = daysLeft(doc.exam!, now);
   return switch (days) {
-    < 0 => 'Esame passato',
-    0 => 'Esame oggi',
-    1 => 'Esame domani',
-    _ => 'Esame tra $days giorni',
+    < 0 => tr('Esame passato', 'Exam passed'),
+    0 => tr('Esame oggi', 'Exam today'),
+    1 => tr('Esame domani', 'Exam tomorrow'),
+    _ => tr('Esame tra $days giorni', 'Exam in $days days'),
   };
 }
 
@@ -49,17 +50,22 @@ class ProgressTab extends StatelessWidget {
         Card(
           child: ListTile(
             leading: const Icon(Icons.event_outlined),
-            title: Text(doc.exam == null ? 'Data dell\'esame' : examLabel(doc, now)),
+            title: Text(
+              doc.exam == null ? tr('Data dell\'esame', 'Exam date') : examLabel(doc, now),
+            ),
             subtitle: Text(
               doc.exam == null
-                  ? 'Impostala per avere un piano giorno per giorno'
+                  ? tr(
+                      'Impostala per avere un piano giorno per giorno',
+                      'Set it to get a day-by-day plan',
+                    )
                   : format.formatFullDate(doc.exam!),
             ),
             onTap: () => _pickDate(context),
             trailing: doc.exam == null
                 ? null
                 : IconButton(
-                    tooltip: 'Togli la data',
+                    tooltip: tr('Togli la data', 'Remove date'),
                     icon: const Icon(Icons.close),
                     onPressed: () {
                       doc.exam = null;
@@ -70,25 +76,30 @@ class ProgressTab extends StatelessWidget {
         ),
         if (todayPlan(doc, now) case final tasks when tasks.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('Per oggi', style: theme.textTheme.titleMedium),
+          Text(tr('Per oggi', 'For today'), style: theme.textTheme.titleMedium),
           for (final task in tasks)
             ListTile(leading: const Icon(Icons.check_box_outline_blank), title: Text(task)),
         ],
         if (doc.cards.isNotEmpty) ...[
           const SizedBox(height: 16),
-          Text('Flashcard imparate: $learned su ${doc.cards.length}'),
+          Text(
+            tr(
+              'Flashcard imparate: $learned su ${doc.cards.length}',
+              'Flashcards learned: $learned of ${doc.cards.length}',
+            ),
+          ),
           const SizedBox(height: 6),
           LinearProgressIndicator(value: learned / doc.cards.length, minHeight: 8),
         ],
         const SizedBox(height: 16),
         if (doc.results.isEmpty)
-          const EmptyState(
+          EmptyState(
             Icons.insights_outlined,
-            'Ancora nessun voto',
-            'Fai un quiz o un\'interrogazione.',
+            tr('Ancora nessun voto', 'No grades yet'),
+            tr('Fai un quiz o un\'interrogazione.', 'Take a quiz or an oral exam.'),
           )
         else ...[
-          Text('Andamento dei voti', style: theme.textTheme.titleMedium),
+          Text(tr('Andamento dei voti', 'Grade trend'), style: theme.textTheme.titleMedium),
           // Dal più vecchio al più recente, gli ultimi otto.
           for (final r in doc.results.take(8).toList().reversed)
             Padding(

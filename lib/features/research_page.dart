@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../data/library.dart';
 import '../ui/widgets.dart';
+import '../l10n.dart';
 
 class ResearchPage extends StatefulWidget {
   const ResearchPage({super.key});
@@ -33,9 +34,13 @@ class _ResearchPageState extends State<ResearchPage> {
 
   Future<void> _save() async {
     await library.save(
-      StudyDoc(title: webResearch.question, subject: 'Ricerche', text: webResearch.answer),
+      StudyDoc(
+        title: webResearch.question,
+        subject: tr('Ricerche', 'Research'),
+        text: webResearch.answer,
+      ),
     );
-    if (mounted) showMessage(context, 'Salvata tra i materiali.');
+    if (mounted) showMessage(context, tr('Salvata tra i materiali.', 'Saved to your materials.'));
   }
 
   @override
@@ -48,7 +53,7 @@ class _ResearchPageState extends State<ResearchPage> {
           minLines: 2,
           maxLines: 6,
           decoration: InputDecoration(
-            labelText: 'Cosa vuoi cercare sul web?',
+            labelText: tr('Cosa vuoi cercare sul web?', 'What do you want to search the web for?'),
             alignLabelWithHint: true,
             suffixIcon: MicButton(_question),
           ),
@@ -56,15 +61,17 @@ class _ResearchPageState extends State<ResearchPage> {
         const SizedBox(height: 8),
         SwitchListTile(
           contentPadding: EdgeInsets.zero,
-          title: const Text('Ricerca approfondita'),
-          subtitle: const Text('Più completa, ma richiede più tempo.'),
+          title: Text(tr('Ricerca approfondita', 'Deep search')),
+          subtitle: Text(
+            tr('Più completa, ma richiede più tempo.', 'More thorough, but takes longer.'),
+          ),
           value: _deep,
           onChanged: (v) => setState(() => _deep = v),
         ),
         FilledButton.icon(
           onPressed: webResearch.busy ? null : _run,
           icon: const Icon(Icons.travel_explore),
-          label: Text(webResearch.busy ? 'Sto cercando…' : 'Cerca'),
+          label: Text(webResearch.busy ? tr('Sto cercando…', 'Searching…') : tr('Cerca', 'Search')),
         ),
         const SizedBox(height: 16),
         if (webResearch.busy) const LinearProgressIndicator(),
@@ -76,7 +83,7 @@ class _ResearchPageState extends State<ResearchPage> {
           OutlinedButton.icon(
             onPressed: _save,
             icon: const Icon(Icons.bookmark_add_outlined),
-            label: const Text('Salva tra i materiali'),
+            label: Text(tr('Salva tra i materiali', 'Save to materials')),
           ),
         ],
       ],

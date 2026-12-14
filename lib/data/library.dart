@@ -5,6 +5,7 @@ import 'dart:math';
 import 'package:flutter/foundation.dart';
 
 import '../gemini/client.dart';
+import '../l10n.dart';
 
 final _random = Random.secure();
 
@@ -447,7 +448,12 @@ class Library extends ChangeNotifier {
           Chat.fromJson(c as Map<String, dynamic>),
       ];
     } catch (_) {
-      throw AppException('Il file non è un backup di Studiando valido.');
+      throw AppException(
+        tr(
+          'Il file non è un backup di Studiando valido.',
+          'This file is not a valid Studiando backup.',
+        ),
+      );
     }
     var changed = 0;
     for (final doc in incoming) {

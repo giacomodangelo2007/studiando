@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../app_state.dart';
 import '../data/library.dart';
 import '../ui/widgets.dart';
+import '../l10n.dart';
 
 /// Crea un materiale a mano, ne modifica uno o aggiunge testo in coda.
 class EditPage extends StatefulWidget {
@@ -36,7 +37,9 @@ class _EditPageState extends State<EditPage> {
       return;
     }
     final title = _title.text.trim();
-    if (title.isEmpty) return showMessage(context, 'Dai un titolo al materiale.');
+    if (title.isEmpty) {
+      return showMessage(context, tr('Dai un titolo al materiale.', 'Give the material a title.'));
+    }
     final doc = widget.doc ?? StudyDoc(title: title);
     doc
       ..title = title
@@ -51,14 +54,14 @@ class _EditPageState extends State<EditPage> {
     appBar: AppBar(
       title: Text(
         widget.appendTo != null
-            ? 'Aggiungi testo'
+            ? tr('Aggiungi testo', 'Add text')
             : widget.doc == null
-            ? 'Nuovo materiale'
-            : 'Modifica',
+            ? tr('Nuovo materiale', 'New material')
+            : tr('Modifica', 'Edit'),
       ),
       actions: [
         MicButton(_text),
-        TextButton(onPressed: _save, child: const Text('Salva')),
+        TextButton(onPressed: _save, child: Text(tr('Salva', 'Save'))),
       ],
     ),
     body: PageBody(
@@ -66,12 +69,12 @@ class _EditPageState extends State<EditPage> {
         if (widget.appendTo == null) ...[
           TextField(
             controller: _title,
-            decoration: const InputDecoration(labelText: 'Titolo'),
+            decoration: InputDecoration(labelText: tr('Titolo', 'Title')),
           ),
           const SizedBox(height: 12),
           TextField(
             controller: _subject,
-            decoration: const InputDecoration(labelText: 'Materia'),
+            decoration: InputDecoration(labelText: tr('Materia', 'Subject')),
           ),
           const SizedBox(height: 12),
         ],
@@ -79,7 +82,7 @@ class _EditPageState extends State<EditPage> {
           controller: _text,
           minLines: 14,
           maxLines: null,
-          decoration: const InputDecoration(labelText: 'Testo', alignLabelWithHint: true),
+          decoration: InputDecoration(labelText: tr('Testo', 'Text'), alignLabelWithHint: true),
         ),
       ],
     ),
