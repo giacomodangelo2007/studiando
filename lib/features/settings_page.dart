@@ -62,9 +62,11 @@ class _SettingsPageState extends State<SettingsPage> {
             const SizedBox(height: 8),
             Text(
               tr(
-                'Serve per riassunti, flashcard, quiz e voce. È gratuita: apri AI Studio, '
-                    'accedi con Google, scegli "Crea chiave API", copiala e incollala qui.',
-                'Needed for summaries, flashcards, quizzes and voice. It is free: open AI Studio, sign in with Google, choose "Create API key", copy it and paste it here.',
+                'Studiando usa Gemini di Google con la tua chiave personale, che serve per '
+                    'riassunti, flashcard, quiz e voce. Apri AI Studio, accedi con Google, scegli '
+                    '"Crea chiave API", copiala e incollala qui. Limiti ed eventuali costi '
+                    'dipendono dal tuo piano Google.',
+                'Studiando uses Google Gemini with your own key, needed for summaries, flashcards, quizzes and voice. Open AI Studio, sign in with Google, choose "Create API key", copy it and paste it here. Limits and any costs depend on your Google plan.',
               ),
             ),
             TextButton.icon(
@@ -152,6 +154,40 @@ class _SettingsPageState extends State<SettingsPage> {
               title: Text(tr('Informativa sulla privacy', 'Privacy policy')),
               trailing: Icon(Icons.open_in_new),
               onTap: openPrivacy,
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr('Segnala una risposta offensiva', 'Report an offensive answer')),
+              trailing: const Icon(Icons.flag_outlined),
+              onTap: () => launchUrl(
+                Uri(
+                  scheme: 'mailto',
+                  path: 'giacomo.dangelo2007@gmail.com',
+                  query: 'subject=Studiando%3A%20segnalazione',
+                ),
+              ),
+            ),
+            ListTile(
+              contentPadding: EdgeInsets.zero,
+              title: Text(tr('Revoca il consenso', 'Withdraw consent')),
+              trailing: const Icon(Icons.block),
+              onTap: () async {
+                if (!await confirm(
+                  context,
+                  tr(
+                    'Revocare il consenso? L\'app non invierà più nulla finché non accetti di nuovo.',
+                    'Withdraw consent? The app will send nothing until you accept again.',
+                  ),
+                  tr('Revoca', 'Withdraw'),
+                )) {
+                  return;
+                }
+                await voice.stop();
+                await recorder.stop();
+                if (!context.mounted) return;
+                Navigator.popUntil(context, (route) => route.isFirst);
+                await settings.save(accepted: false);
+              },
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,

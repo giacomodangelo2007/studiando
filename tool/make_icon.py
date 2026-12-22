@@ -1,5 +1,6 @@
-# Disegna l'icona di Studiando (una carta con un'onda sonora) per Android e Windows.
+# Disegna l'icona di Studiando (una carta con un'onda sonora) per Android, iOS e Windows.
 #   python tool/make_icon.py        (serve Pillow)
+import json
 from pathlib import Path
 
 from PIL import Image, ImageDraw
@@ -70,3 +71,10 @@ flat(0.22).resize((256, 256), Image.LANCZOS).save(
     ROOT / 'windows/runner/resources/app_icon.ico',
     sizes=[(n, n) for n in (16, 24, 32, 48, 64, 128, 256)])
 flat(0.22).resize((512, 512), Image.LANCZOS).save(ROOT / 'assets/icona-512.png')
+
+# iOS vuole un quadrato pieno, senza trasparenza: gli angoli li arrotonda il sistema.
+IOS = ROOT / 'ios/Runner/Assets.xcassets/AppIcon.appiconset'
+square = flat(0).convert('RGB')
+for icon in json.loads((IOS / 'Contents.json').read_text())['images']:
+    side = float(icon['size'].split('x')[0]) * int(icon['scale'][0])
+    save(square, int(side), IOS / icon['filename'])

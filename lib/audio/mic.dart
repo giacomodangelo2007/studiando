@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:record/record.dart';
@@ -24,7 +25,9 @@ class Mic {
         encoder: AudioEncoder.pcm16bits,
         sampleRate: 16000,
         numChannels: 1,
-        autoGain: true,
+        // Su iOS il guadagno automatico accende l'elaborazione vocale, che
+        // attenua le voci lontane: per le lezioni resta spento.
+        autoGain: conversation || !Platform.isIOS,
         echoCancel: conversation,
         noiseSuppress: conversation,
         streamBufferSize: 3200,

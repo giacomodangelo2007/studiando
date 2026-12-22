@@ -40,7 +40,7 @@ enum _Source {
   };
 
   /// Galleria e fotocamera esistono solo sul telefono.
-  static List<_Source> get available => Platform.isAndroid ? values : const [files];
+  static List<_Source> get available => Platform.isAndroid || Platform.isIOS ? values : const [files];
 }
 
 /// Chiede da dove prendere il materiale: per uno nuovo, o da aggiungere a [to].

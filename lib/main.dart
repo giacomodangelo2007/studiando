@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
@@ -33,7 +34,9 @@ Future<void> main() async {
       ], await rootBundle.loadString('assets/fonts/OFL-$font.txt'));
     }
   });
-  library = Library(await getApplicationSupportDirectory());
+  final folder = await getApplicationSupportDirectory();
+  if (Platform.isIOS) await settings.clearAfterReinstall(folder);
+  library = Library(folder);
   await Future.wait([library.load(), settings.load()]);
   runApp(const StudiandoApp());
 }

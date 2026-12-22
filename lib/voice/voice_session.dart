@@ -84,10 +84,11 @@ class VoiceSession extends ChangeNotifier {
       );
       _events = session.events.listen(_onEvent);
       await session.connect();
-      await player.init();
       await mic.ensurePermission();
       await keepScreenOn(true);
       final stream = await mic.start(conversation: true);
+      // Dopo il microfono: su iOS è lui a impostare la sessione audio.
+      await player.init();
       _audio = stream.listen((chunk) {
         // Senza cuffie si manda silenzio mentre il modello parla, per non sentirsi da solo.
         final mute = !settings.headphones && player.speaking;

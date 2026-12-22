@@ -16,9 +16,9 @@ Carica appunti, foto, PDF, Word o PowerPoint e preparati all'esame.
 - Data dell'esame, piano del giorno e andamento dei voti
 - Condivisione dei materiali con un compagno
 
-Serve una chiave API di Google Gemini, che ogni utente crea e inserisce nelle
-impostazioni. L'uso di Gemini è regolato dalle condizioni di Google e può avere un
-costo. L'app è riservata a chi ha almeno 18 anni. Le risposte sono generate da
+Per funzionare usa Google Gemini con la tua chiave API personale: la crei in pochi
+passaggi su Google AI Studio e la incolli nelle impostazioni. Limiti ed eventuali
+costi dipendono dal tuo piano Google. L'app è riservata a chi ha almeno 18 anni. Le risposte sono generate da
 un'intelligenza artificiale e possono contenere errori: controllale.
 
 **Categoria:** Istruzione · **Prezzo:** gratis · **Annunci:** no

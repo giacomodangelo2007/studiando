@@ -55,16 +55,22 @@ Future<void> shareDoc(BuildContext context, StudyDoc doc) async {
     ),
   );
   if (withText == null || !context.mounted) return;
+  // Su iPad il menu di condivisione deve sapere da dove aprirsi.
+  final box = context.findRenderObject() as RenderBox?;
+  final origin = box == null ? null : box.localToGlobal(Offset.zero) & box.size;
   await runTask(context, tr('Preparo il file…', 'Preparing the file…'), () async {
     final safe = doc.title.replaceAll(RegExp(r'[<>:"/\\|?*\x00-\x1F]'), ' ').trim();
     final name = '${safe.length > 60 ? safe.substring(0, 60) : safe}.ripasso.json';
     final bytes = utf8.encode(Library.shareJson(doc, withText: withText));
     // Sul telefono si apre il menu di condivisione; sul computer si salva il file.
-    if (Platform.isAndroid) {
+    if (Platform.isAndroid || Platform.isIOS) {
       final file = File('${(await getTemporaryDirectory()).path}/$name');
       await file.writeAsBytes(bytes);
       await SharePlus.instance.share(
-        ShareParams(files: [XFile(file.path, mimeType: 'application/json')]),
+        ShareParams(
+          files: [XFile(file.path, mimeType: 'application/json')],
+          sharePositionOrigin: origin,
+        ),
       );
     } else {
       await FilePicker.saveFile(fileName: name, bytes: bytes, mimeType: 'application/json');
@@ -97,7 +103,7 @@ const _opened = MethodChannel('ripasso/open');
 
 /// Importa i file aperti da altre app, ora e finché [context] resta vivo.
 void listenForOpenedFiles(BuildContext context) {
-  if (!Platform.isAndroid) return;
+  if (!Platform.isAndroid && !Platform.isIOS) return;
   Future<void> take() async {
     try {
       final source = await _opened.invokeMethod<String>('take');

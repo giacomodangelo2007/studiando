@@ -1,3 +1,5 @@
+import 'dart:io';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
@@ -5,7 +7,19 @@ import '../l10n.dart';
 
 /// Preferenze; la chiave API resta nell'archivio cifrato del sistema.
 class Settings extends ChangeNotifier {
-  static const _storage = FlutterSecureStorage();
+  // Su iOS la chiave non deve passare a un altro dispositivo con i backup.
+  static const _storage = FlutterSecureStorage(
+    iOptions: IOSOptions(accessibility: KeychainAccessibility.first_unlock_this_device),
+  );
+
+  /// Il portachiavi di iOS sopravvive alla disinstallazione: alla prima
+  /// apertura si svuota, così chiave e consenso non ritornano.
+  Future<void> clearAfterReinstall(Directory folder) async {
+    final marker = File('${folder.path}/installed');
+    if (await marker.exists()) return;
+    await _storage.deleteAll();
+    await marker.create(recursive: true);
+  }
 
   String apiKey = '';
 

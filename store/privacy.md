@@ -1,6 +1,6 @@
 # Informativa sulla privacy di Studiando
 
-Ultimo aggiornamento: 13 dicembre 2026.
+Ultimo aggiornamento: 22 dicembre 2026.
 Titolare: Giacomo D'Angelo — contatto: giacomo.dangelo2007@gmail.com
 
 Studiando non ha un proprio server, non richiede un account, non contiene annunci e
@@ -20,7 +20,8 @@ può trattarli fuori dall'Unione Europea, secondo le
 **Conservazione e cancellazione.** Sul tuo dispositivo restano materiali, voti,
 conversazioni, le registrazioni che scegli di conservare e la chiave API (cifrata),
 finché non li elimini nell'app, cancelli i dati dell'app dalle impostazioni di
-Android o la disinstalli. I file che hai esportato o condiviso vanno eliminati a
+Android o la disinstalli (su iPhone la chiave nel portachiavi viene cancellata
+alla prima apertura dopo una reinstallazione). I file che hai esportato o condiviso vanno eliminati a
 parte. Per i dati inviati a Google valgono i tempi indicati nelle sue condizioni.
 I messaggi che scrivi al titolare sono conservati solo il tempo di risponderti.
 
@@ -29,6 +30,6 @@ registrazione, e solo mentre l'app è aperta. Per registrare
 una lezione serve il permesso di chi parla.
 
 **I tuoi diritti.** L'app è riservata ai maggiorenni. Puoi revocare il consenso
-disinstallando l'app. Per accesso, rettifica, cancellazione o altri diritti scrivi
+dalle Impostazioni dell'app o disinstallandola. Per accesso, rettifica, cancellazione o altri diritti scrivi
 al contatto qui sopra; puoi anche presentare reclamo al
 [Garante per la protezione dei dati personali](https://www.garanteprivacy.it).
